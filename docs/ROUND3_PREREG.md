@@ -75,3 +75,7 @@ Any deviation is dated below before the affected outcome is looked at.
 ## Deviations
 
 (none yet)
+
+### Deviation R3-1 (2026-12-22, technical, before any round 3 score or label)
+
+Round 3 patches are not filtered to n_agree >= 4, so some have fewer than 2 valid sub-windows, and their sub-tile features (axis spread, wavelength spread) are undefined. The frozen logistic model cannot take NaN. These features are imputed with the round 2 training medians, and the number imputed is stored per patch. The model is the round 2 lenient model, refitted deterministically. Its scores match the stored round 2 scores exactly (max difference 0.0).

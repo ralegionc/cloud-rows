@@ -22,12 +22,12 @@ def bbox(lat, lon, n=N, pix_km=PIX_KM):
     return lat - dlat, lon - dlon, lat + dlat, lon + dlon
 
 
-def fetch(lat, lon, date, n=N, retries=3):
+def fetch(lat, lon, date, n=N, retries=3, layer=LAYER):
     """Return (rgb uint8 array, raw jpeg bytes) or (None, None)."""
     s, w, nlat, e = bbox(lat, lon, n)
     if w < -180 or e > 180:
         return None, None
-    p = dict(SERVICE="WMS", REQUEST="GetMap", VERSION="1.3.0", LAYERS=LAYER, CRS="EPSG:4326",
+    p = dict(SERVICE="WMS", REQUEST="GetMap", VERSION="1.3.0", LAYERS=layer, CRS="EPSG:4326",
              BBOX=f"{s},{w},{nlat},{e}", WIDTH=n, HEIGHT=n, FORMAT="image/png", TIME=date)
     for k in range(retries):
         try:
