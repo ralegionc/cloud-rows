@@ -4,6 +4,17 @@
 
 Cloud streets are rows of cumulus lined up along the wind, sitting on top of horizontal convective rolls in the boundary layer. Textbooks say the spacing between streets (the wavelength) is about 2 to 6 times the depth of the boundary layer. Most of that comes from case studies. This project tried to check it automatically, on a random global sample of satellite scenes. It finds every roll field it can with a 2D FFT detector, joins each one to ERA5 boundary-layer height (BLH), and tests five hypotheses written down before any result was seen ([PREREGISTRATION.md](PREREGISTRATION.md)).
 
+## Bottom line, round 3 (pre-registered in [docs/ROUND3_PREREG.md](docs/ROUND3_PREREG.md))
+
+Round 3 swaps reanalysis depth for depth measured in two field campaigns: radiosondes at Andoya during COMBLE (Norwegian Sea cold-air outbreaks, Dec 2019 to May 2020) and dropsonde circles from EUREC4A (trade cumulus east of Barbados, Jan to Feb 2020). ACTIVATE was the planned third campaign but was **dropped for access reasons**, because its data need a NASA Earthdata login.
+
+- **No scaling with measured depth (H1c failed).** Over 29 matched events, with campaign fixed effects, the slope of ln wavelength on ln depth is -0.01 (CI -0.41 to 0.28), rho -0.02. The trades alone also fail (slope 0.17, CI -0.12 to 0.73, rho 0.38, n 18).
+- **COMBLE fell one event short of its minimum (11 of 12),** so all COMBLE-only and COMBLE-vs-trades verdicts are "underpowered". The Andoya inversion base was missing for 36% of matched events, so the K9 rule switched COMBLE to the mixed-layer top. That depth is often only 100 to 700 m, which is implausibly shallow for a cold-air outbreak.
+- **Trade streets have a tight, textbook aspect ratio (H2c supported for EUREC4A).** The median is 2.5, p10 to p90 is 1.6 to 2.8, and it sits right on the SAR value of about 2.9. The pooled H2c fails, only because the COMBLE mixed-layer depths make the ratio explode (p90 22).
+- **Measured depth contrast is large enough this time (H8 premise holds).** The demeaned var(ln h) is 0.26, against the 0.13 bar. ERA5's inversion base reads about 35% low in the trades, with error variance 0.31.
+- **The fetch test is underpowered (H5c).** 28 of 41 verified box fields traced back to the ice edge (the rest hit land first), just under the minimum of 30. The slope is -2.8% per 100 km (CI -6.0 to +4.4%).
+- **Post hoc, using the Heffter inversion base wherever Andoya has one** (7 COMBLE events): pooled slope 0.17 (CI -0.12 to 0.61), rho 0.40 (CI -0.10 to 0.74). This is still a fail by the registered rule. COMBLE's aspect ratio becomes 3.5, and the CAO to trades ratio is 1.41 (CI 1.08 to 2.05). That fits the round 2 regime result, but it is not a registered test.
+
 ## Bottom line, round 2 (pre-registered in [docs/ROUND2_PREREG.md](docs/ROUND2_PREREG.md))
 
 - **The new classifier also failed its precision bar, so the registered round 2 verdicts are void as well.** It ranks candidates well on held-out labels (AUC 0.80 to 0.83). But the frozen threshold accepted only 3 of 180 held-out images, giving recall of 0.07 to 0.10, against a bar of precision 0.80 at recall 0.5. Real streets are rare among the detector's candidates: 9% strict and 28% lenient in a fresh set of 420 labels.
@@ -180,6 +191,61 @@ Most of the observed spread in aspect ratio is what ERA5's depth error alone wou
 3. **Regime matters more than depth.** CAO streets are about 1.7 times as widely spaced as continental ones at the same ERA5 depth. That matches case-study reports of larger aspect ratios in CAOs, but here it is a post-hoc observation.
 4. **The known-answer check is only half met.** The depth part is reproduced, the wavelength part is not. This points to noise in single-scene wavelengths (one 128 km patch, 3 to 16 km window) rather than to new physics. One clean case day (Bering 2013-04-07) shows the textbook downstream widening.
 
+## Round 3
+
+Pre-registration: [docs/ROUND3_PREREG.md](docs/ROUND3_PREREG.md), committed before any result, with deviations R3-1 (NaN features imputed with round 2 medians; the refit classifier reproduces the stored scores exactly) and R3-2 (one field with no valid sub-window uses its full-patch wavelength). Results: `results_r3.json`, `catalogue_r3_events.csv`.
+
+### Sample and selection bias
+
+Each COMBLE sounding (385) and EUREC4A circle (85) is an event. MODIS Terra and Aqua patches on a 64 km grid within 150 km of the event, with the overpass within 3 h, were scored by the frozen round 2 classifier. The top 3 per event were labelled blind (328 images, shuffled, no metadata shown). An event counts if at least one of its patches is a street (S or S?). Its wavelength is the median over its verified patches.
+
+**Selection bias, declared.** The sample is the streets the classifier ranks highest near a sounding, confirmed by one labeller's eye on 256 px thumbnails. It favours clear, regular, high-contrast streets and the classifier's idea of a street, which was trained on a global sample. It is not a random sample of roll events. Only 46 of 328 labelled images (14%) were streets, and 29 of 117 events had one.
+
+**Labeller agreement.** A second blind pass on 120 of the images, reshuffled and renumbered, gave kappa 0.61 for street vs not street (90% raw agreement; 7 of 19 first-pass streets were downgraded, and 5 were upgraded) and 0.71 on the full label set. This is above the 0.4 "fragile" bar. **The second pass was done by the same model later in the same session, not a day later.** It is a test-retest check, not an independent labeller.
+
+### Checks
+
+| Check | Rule | Result |
+|---|---|---|
+| K8 minimum n | 12 events over 5 days per campaign, 25 pooled | COMBLE 11 over 11 days (**fails**), EUREC4A 18 over 10 days, pooled 29 |
+| K9 depth switch | h_m missing for >30% of a campaign's events | COMBLE 36% missing, **switched to h_ml**; EUREC4A 0% |
+| Agreement | kappa >= 0.4 | 0.61 |
+| H8 premise | demeaned var(ln h) > 0.13 | 0.26 |
+
+### Verdicts
+
+| Hypothesis | Registered test | Result | Verdict |
+|---|---|---|---|
+| H1c scaling, pooled with campaign effects | slope CI low > 0.3 and rho >= 0.3 | slope -0.01 [-0.41, 0.28], rho -0.02, n 29 | **Failed** |
+| H1c, EUREC4A | same | slope 0.17 [-0.12, 0.73], rho 0.38, n 18 | **Failed** |
+| H1c, COMBLE | same | slope -0.03 [-0.50, 0.27], n 11 | Underpowered (K8) |
+| H2c aspect ratio, EUREC4A | median in [2, 6], p10 to p90 inside [1, 12] | median 2.46 [2.05, 2.72], p10 to p90 1.6 to 2.8 | **Supported** |
+| H2c, COMBLE | same | median 12.8, p10 to p90 4.6 to 52 (h_ml) | Underpowered (K8) |
+| H2c, pooled | same | median 2.7, p90 21.9 | **Failed** |
+| H3c CAO AR > trades AR | ratio CI excludes 1 | 5.2 [2.7, 13.9] | Underpowered (COMBLE below K8); descriptive only |
+| H5c wavelength vs fetch, COMBLE box | slope > 0, CI excludes 0; min 30 fields over 5 dates | 28 fields over 8 dates; -2.8% per 100 km [-6.0, +4.4] | Underpowered |
+| H8 depth contrast | var > 0.13 | 0.26 | **Premise holds** |
+
+ERA5 against measured depth, per campaign (descriptive): in EUREC4A, the inversion base reads low by a median of 35% (log error variance 0.31) and BLH by 48% (variance 0.08). In COMBLE the comparison is with the mixed-layer top, so ERA5's inversion base is about 5 times higher. That says more about the Andoya mixed-layer estimate than about ERA5.
+
+![Round 3 scaling](figures/r3_scaling.png)
+
+![ERA5 vs measured depth, and fetch](figures/r3_era5_fetch.png)
+
+### What round 3 changes
+
+1. **The flat relation is not only a depth-error artefact.** With radiosonde and dropsonde depths, the trade-wind streets still span less than a factor of 2 in wavelength (3.2 to 5.1 km) while depth spans 1.2 to 2.3 km, and the within-campaign slope CI includes 0. A moderate slope (about 0.5) cannot be ruled out at n = 29. The power statement in the pre-registration said a failure near n = 25 would not rule out moderate scaling, and it does not.
+2. **The trades give the clean known answer on aspect ratio.** EUREC4A streets sit at 2.5 times the measured inversion base, with almost no spread, in line with the SAR mean of 2.9. This is the first registered pass in three rounds.
+3. **Andoya is the weak link.** It is a coastal land station. Its afternoon soundings often show a shallow surface mixed layer that is not the marine CAO layer the streets sit in. The registered K9 rule then made COMBLE's depths unusable. The Heffter inversion base, where it exists, gives sensible CAO aspect ratios (about 3.5), but only for 7 events.
+4. **Fetch remains unresolved.** A third of the box fields trace back over Norway or Svalbard before reaching ice, and the rest do not show widening.
+
+### Limitations, round 3
+
+- One labeller; agreement is a same-session retest.
+- COMBLE depths come from one coastal land station, up to 150 km and 3 h from the imaged streets.
+- EUREC4A events cluster on 10 days, and neighbouring circles share streets, so the effective n is closer to the day count.
+- ACTIVATE (the planned third campaign, with aircraft-measured depths over the US East Coast in CAO and other regimes) was dropped because it needs an Earthdata account.
+
 ## Outputs
 
 - `catalogue.csv`: 317 detected global roll fields (date, hour, location, wavelength, axis, ERA5 fields, aspect ratio). **About half are not true streets** (K2).
@@ -220,6 +286,14 @@ python r2_anchor.py && python join.py ../data/anchor.csv ../data/anchor_j.csv --
 # anchor sheets labelled into data/r2/anchor_labels.txt, then:
 python r2_verified.py && python profiles.py ../data/r2/verified_points.csv ../data/r2/verified_prof.csv
 python r2_analysis.py && python r2_figures.py
+# round 3
+python r3_sample.py                 # events, patch plan, imagery
+python join.py ../data/r3/patches_in.csv ../data/r3/patches_j.csv --only-candidates --threads 4
+python r3_select.py                 # score, top 3 per event, blind sheets
+# labels typed into data/r3/labels.txt (raw copy in docs/r3_labels_raw.txt)
+python r3_depth.py && python profiles.py ../data/r3/era5_points.csv ../data/r3/era5_events.csv 3
+python r3_box.py                    # H5c box tiles, then join, score and label as above
+python r3_analysis.py && python r3_figures.py
 ```
 
-Imagery: NASA GIBS / EOSDIS. Reanalysis: ERA5 (Copernicus Climate Change Service) via Google ARCO-ERA5. Soundings: IGRA v2 (NOAA NCEI). Sea-ice edge: EUMETSAT OSI SAF (OSI-402) via thredds.met.no.
+Imagery: NASA GIBS / EOSDIS. Reanalysis: ERA5 (Copernicus Climate Change Service) via Google ARCO-ERA5. Soundings: IGRA v2 (NOAA NCEI), including Andoya during COMBLE. Dropsondes: JOANNE (George et al. 2021, EUREC4A). Sea-ice edge: EUMETSAT OSI SAF (OSI-402) via thredds.met.no.

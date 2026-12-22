@@ -79,3 +79,7 @@ Any deviation is dated below before the affected outcome is looked at.
 ### Deviation R3-1 (2026-12-22, technical, before any round 3 score or label)
 
 Round 3 patches are not filtered to n_agree >= 4, so some have fewer than 2 valid sub-windows, and their sub-tile features (axis spread, wavelength spread) are undefined. The frozen logistic model cannot take NaN. These features are imputed with the round 2 training medians, and the number imputed is stored per patch. The model is the round 2 lenient model, refitted deterministically. Its scores match the stored round 2 scores exactly (max difference 0.0).
+
+### Deviation R3-2 (2026-12-22, before any wavelength-depth outcome)
+
+One of the 46 verified fields has no valid sub-window (n_agree = 0), so lam_win is undefined. Its full-patch peak wavelength (lambda_km) is used instead. Also recorded before outcomes: over all 470 profiles, the inversion base h_m is missing for 19% of Andoya soundings and 0% of JOANNE circles. The K9 switch is therefore decided on the matched verified events.
