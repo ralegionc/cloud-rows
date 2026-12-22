@@ -4,6 +4,29 @@
 
 Cloud streets are rows of cumulus lined up along the wind, sitting on top of horizontal convective rolls in the boundary layer. Textbooks say the spacing between streets (the wavelength) is about 2 to 6 times the depth of the boundary layer. Most of that comes from case studies. This project tried to check it automatically, on a random global sample of satellite scenes. It finds every roll field it can with a 2D FFT detector, joins each one to ERA5 boundary-layer height (BLH), and tests five hypotheses written down before any result was seen ([PREREGISTRATION.md](PREREGISTRATION.md)).
 
+## At a glance: four pre-registered rounds
+
+![Streets vs cells in the COMBLE cold-air outbreak](figures/r4_headline.png)
+
+*Left: near Andoya soundings, cloud streets sit at lower -zi/L and stronger boundary-layer wind than open or closed cells, roughly where the textbook rule says (green). Right: on 10 of 13 cold-air-outbreak days, cells sit further downstream of the sea-ice edge than streets, by 157 km on average (CI 34 to 300 km). This is the clearest result of the project.*
+
+| Round | Question | What held | What failed |
+|---|---|---|---|
+| 1 | Does street wavelength scale with ERA5 boundary-layer height, worldwide? | Stripes line up with the 100 m wind (median 16 deg off) | Detector precision 47% (bar 70%), so every verdict is void; wavelength flat vs BLH |
+| 2 | With a trained classifier and sonde-checked depths? | ERA5 inversion base beats BLH against radiosondes; depth deepens with ice-edge fetch | Classifier precision bar (K5); depth error as large as the depth spread, so the scaling test is blind |
+| 3 | With depth measured in two field campaigns (COMBLE, EUREC4A)? | Trade-wind streets: aspect ratio 2.5, p10 to p90 1.6 to 2.8, matching satellite SAR (2.9) | Scaling with measured depth (slope -0.01); COMBLE one event short of its minimum |
+| 4 | When do rolls form, where do they turn into cells, and what sets their shape? | Streets give way to cells downstream of the ice (H4b); the instability direction is right | The pre-registered roll rule (balanced accuracy 0.72, CI just touching 0.5); shape vs instability and shear |
+
+**In one paragraph.** Cloud-street spacing does not track boundary-layer depth in any sample here: global, hand-verified or matched to campaign soundings. The trades show a tight aspect ratio near 2.5, but over a narrow depth range, so that is a level, not a scaling. What the data do reproduce is the physics of *whether* rolls form: streets come with moderate instability and strong wind, and in a cold-air outbreak they give way to cells with distance from the ice. The weak points are thumbnail labels by a single labeller (test-retest kappa 0.61), and a coastal land station standing in for the marine boundary layer in COMBLE.
+
+## Bottom line, round 4 (pre-registered in [docs/ROUND4_PREREG.md](docs/ROUND4_PREREG.md))
+
+- **Streets give way to cells downstream of the ice edge (H4b supported).** On 13 COMBLE dates with both classes, cells sit a median of 157 km further from the ice edge than streets (CI 34 to 300 km; 10 of 13 dates).
+- **The textbook roll rule points the right way but misses its registered bar (H4a failed, narrowly).** Near Andoya the rule "roll if -zi/L < 25 and wind > 5.5 m/s" scores a balanced accuracy of 0.72, but its CI (0.49 to 0.90) just includes chance. Cells have a median -zi/L of 46 against 14 for streets, and a weaker wind (7.8 against 11.3 m/s). Filling missing depths from ERA5 (sensitivity check) gives 0.74 (CI 0.54 to 0.88).
+- **In the trades the threshold is too loose (H4a-T failed).** Streets vs unorganised cumulus gives balanced accuracy 0.64 (CI 0.47 to 0.77), because most cumulus also sits below -zi/L 25. -zi/L itself separates them well (AUC 0.78). The post hoc best cut is about 11, not 25.
+- **The transition does not follow ERA5's -zi/L or BLH along the fetch (H4b-zL, H4b-h failed).** With ERA5 depth instead of measured depth, the rule no longer separates box streets from cells (balanced accuracy 0.52).
+- **Aspect ratio does not rise with instability or fall with shear (H4c failed, both).** Over 25 events with measured depth, the ln(-zi/L) coefficient is -0.03 (CI -0.18 to 0.12). The shear coefficient has the wrong sign (+0.09 per 10^-3 s^-1, CI -0.03 to 0.20).
+
 ## Bottom line, round 3 (pre-registered in [docs/ROUND3_PREREG.md](docs/ROUND3_PREREG.md))
 
 Round 3 swaps reanalysis depth for depth measured in two field campaigns: radiosondes at Andoya during COMBLE (Norwegian Sea cold-air outbreaks, Dec 2019 to May 2020) and dropsonde circles from EUREC4A (trade cumulus east of Barbados, Jan to Feb 2020). ACTIVATE was the planned third campaign but was **dropped for access reasons**, because its data need a NASA Earthdata login.
@@ -246,6 +269,47 @@ ERA5 against measured depth, per campaign (descriptive): in EUREC4A, the inversi
 - EUREC4A events cluster on 10 days, and neighbouring circles share streets, so the effective n is closer to the day count.
 - ACTIVATE (the planned third campaign, with aircraft-measured depths over the US East Coast in CAO and other regimes) was dropped because it needs an Earthdata account.
 
+## Round 4
+
+Pre-registration: [docs/ROUND4_PREREG.md](docs/ROUND4_PREREG.md), committed before any flux, wind or new label was computed. Results: `results_r4.json`, `catalogue_r4_events.csv`, `data/r4/patch_table.csv` (not in git).
+
+### What was added
+
+- **516 new blind labels** of random patches: every unlabelled COMBLE patch near a sounding (276), one random patch per EUREC4A circle (52), and 5 random ice-edge box tiles per date and sensor on 19 COMBLE dates (188). Random draws fix round 3's bias towards top-ranked streets. Labels are in `docs/r4_labels.csv`.
+- **Obukhov length from ERA5** surface fluxes and friction velocity at each patch (0.5 deg box mean, nearest hour). Only 2% of COMBLE patches were stable or neutral (K11 limit 40%).
+- **Boundary-layer wind and shear from the soundings**: mean wind speed between 100 m and the inversion base, and bulk shear between 100 m and 0.9 of it (IGRA WSPD and WDIR at Andoya, JOANNE u and v).
+
+### Verdicts
+
+| Hypothesis | Test | Result | Verdict |
+|---|---|---|---|
+| H4a roll rule, COMBLE | balanced accuracy >= 0.65, CI low > 0.5 | 0.72 [0.49, 0.90]; 22 street and 36 cell patches over 19 days | **Failed** (CI includes 0.5) |
+| H4a-T roll rule, trades | same, streets vs CU | 0.64 [0.47, 0.77]; 35 vs 117 | **Failed** |
+| H4b cells further downstream | mean date difference > 0, CI excludes 0 | +157 km [34, 300], 13 dates | **Supported** |
+| H4b-zL cells at higher ERA5 -zi/L | same | -10 [-38, 12] | **Failed** |
+| H4b-h cells under deeper ERA5 BLH | same | +90 m [-53, 220] | **Failed** |
+| H4b-g transition vs depth growth | descriptive | rho -0.16 [-0.74, 0.59], 11 dates | No verdict |
+| H4c aspect ratio rises with -zi/L | coefficient > 0, CI excludes 0 | -0.03 [-0.18, 0.12], n 25 | **Failed** |
+| H4c aspect ratio falls with shear | coefficient < 0, CI excludes 0 | +0.09 [-0.03, 0.20] | **Failed** (wrong sign) |
+
+Not registered, reported for context: the rule's balanced accuracy with ERA5 inversion base filling the missing Andoya depths is 0.74 [0.54, 0.88]. The best single -zi/L cut found post hoc is about 20 in COMBLE (balanced accuracy 0.74) and about 11 in the trades (0.76). The COMBLE value sits inside the literature range of about 20 to 25; the trades value is lower. Both are tuned on this sample.
+
+![Trades regime diagram and aspect ratio vs instability and shear](figures/r4_trades_shape.png)
+
+### What round 4 changes
+
+1. **The occurrence physics shows up even where the shape physics does not.** Cells (or unorganised cumulus) sit at higher -zi/L than streets and under weaker wind, in both campaigns: median -zi/L 46 against 14 in COMBLE, 18 against 10 in the trades. The registered rule misses its bar because the sample is small and clustered: many patches share one sounding, so the effective n is close to the 19 days. It is not because the direction is wrong.
+2. **The 25 threshold is not universal.** In the trades, unorganised cumulus already lives below 25. A lower cut (about 10 to 20) separates better, which is below the literature range. This is a post hoc reading.
+3. **The ice-edge transition is real in the imagery, but ERA5 does not explain it.** Cells lie further downstream, yet ERA5's BLH and -zi/L do not differ clearly between the two classes on the same day. Either ERA5's boundary layer is too smooth along the outbreak, or the switch is driven by something not in these variables (cloud-top cooling, precipitation, the mesoscale).
+4. **Aspect ratio is not explained by -zi/L or shear in 25 events.** Most of its spread is the gap between the campaigns (COMBLE about 3.5, trades about 2.5). Within the trades, depth, instability and shear vary too little to move it.
+
+### Limitations, round 4
+
+- One labeller, on 256 px thumbnails. The round 3 retest kappa (0.61) is the only agreement measure.
+- zi and the wind come from one sounding per event, shared by several patches, so patch counts overstate the information.
+- L comes from ERA5 fluxes, not measured fluxes.
+- Box tiles have no sounding, so H4b-zL and H4b-h use ERA5 depth.
+
 ## Outputs
 
 - `catalogue.csv`: 317 detected global roll fields (date, hour, location, wavelength, axis, ERA5 fields, aspect ratio). **About half are not true streets** (K2).
@@ -294,6 +358,12 @@ python r3_select.py                 # score, top 3 per event, blind sheets
 python r3_depth.py && python profiles.py ../data/r3/era5_points.csv ../data/r3/era5_events.csv 3
 python r3_box.py                    # H5c box tiles, then join, score and label as above
 python r3_analysis.py && python r3_figures.py
+# round 4
+python r3_box.py ../data/r4/box_dates.txt ../data/r4/box_new.csv   # extra box dates, then join.py
+python r4_sample.py                 # random sets, blind sheets; labels into data/r4/labels.txt
+python r4_wind.py                   # sounding wind and shear
+python r4_era5.py ../data/r4/era5_points.csv ../data/r4/fluxes.csv
+python r4_analysis.py && python r4_figures.py
 ```
 
 Imagery: NASA GIBS / EOSDIS. Reanalysis: ERA5 (Copernicus Climate Change Service) via Google ARCO-ERA5. Soundings: IGRA v2 (NOAA NCEI), including Andoya during COMBLE. Dropsondes: JOANNE (George et al. 2021, EUREC4A). Sea-ice edge: EUMETSAT OSI SAF (OSI-402) via thredds.met.no.
