@@ -6,11 +6,12 @@ import r3_sample as S
 R3 = S.R3
 
 
-def plan():
+def plan(dates=None):
     k = pd.read_csv(os.path.join(S.ROOT, "docs", "r3_labels.csv"))
     sp = pd.read_csv(os.path.join(R3, "selected_pairs.csv")).merge(k[["key", "label"]], on="key")
     v = sp[sp.label.isin(["S", "S?"]) & sp.event.str.startswith("comble")]
-    dates = sorted(set(v.key.str.split("_").str[1]))
+    if dates is None:
+        dates = sorted(set(v.key.str.split("_").str[1]))
     rows = []
     for d in dates:
         for sensor, (layer, loc) in S.LAYERS.items():
@@ -28,6 +29,10 @@ def plan():
 
 
 if __name__ == "__main__":
-    p = plan()
-    S.patches(p, os.path.join(R3, "box.csv"))
+    if len(sys.argv) > 2:  # round 4: explicit dates file and output
+        p = plan(open(sys.argv[1]).read().split())
+        S.patches(p, sys.argv[2])
+    else:
+        p = plan()
+        S.patches(p, os.path.join(R3, "box.csv"))
     os._exit(0)
