@@ -1,4 +1,6 @@
-# Cloud Street Atlas
+# Cloud Rows
+
+*Formerly Cloud Street Atlas. The pre-registration files keep that name, because they are dated records.*
 
 **Do cloud streets get wider when the boundary layer is deeper? An automated global search in MODIS imagery, with a pre-registered test.**
 

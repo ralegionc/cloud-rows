@@ -11,7 +11,7 @@ from profiles import inversion_base, theta
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 G = os.path.join(ROOT, "data", "igra")
 URL = "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-por/{}-data.txt.zip"
-UA = {"User-Agent": "cloud-street-atlas research script"}
+UA = {"User-Agent": "cloud-rows research script"}
 
 
 def stations():

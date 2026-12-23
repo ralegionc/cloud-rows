@@ -12,7 +12,7 @@ PIX_KM = 0.5
 KM_PER_DEG = 111.32
 
 _sess = requests.Session()
-_sess.headers["User-Agent"] = "cloud-street-atlas research script"
+_sess.headers["User-Agent"] = "cloud-rows research script"
 
 
 def bbox(lat, lon, n=N, pix_km=PIX_KM):
